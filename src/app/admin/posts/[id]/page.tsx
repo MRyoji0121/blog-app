@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 
@@ -94,76 +95,128 @@ const Page: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="text-gray-500">
-        <FontAwesomeIcon icon={faSpinner} className="mr-1 animate-spin" />
-        Loading...
+      <div className="py-12 text-sm text-neutral-500">
+        <FontAwesomeIcon icon={faSpinner} className="mr-2 animate-spin" />
+        読み込み中...
       </div>
     );
   }
 
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">投稿記事の編集・削除</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1">
-          <label className="block font-bold">タイトル</label>
+    <main className="mx-auto max-w-3xl py-8">
+      {/* ヘッダー */}
+      <div className="mb-8 border-b border-neutral-900 pb-4">
+        <Link
+          href="/admin/posts"
+          className="text-xs font-medium text-neutral-500 hover:text-neutral-900"
+        >
+          ← 記事一覧に戻る
+        </Link>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-neutral-900">
+          投稿記事の編集・削除
+        </h1>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* タイトル */}
+        <div className="space-y-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700">
+            タイトル
+          </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
-            className="w-full rounded-md border border-gray-400 px-2 py-1"
+            className="w-full border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-colors focus:border-neutral-900"
           />
         </div>
-        <div className="space-y-1">
-          <label className="block font-bold">本文</label>
+
+        {/* 本文 */}
+        <div className="space-y-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700">
+            本文
+          </label>
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             required
-            className="h-32 w-full rounded-md border border-gray-400 px-2 py-1"
+            className="h-44 w-full border border-neutral-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-neutral-900 outline-none transition-colors focus:border-neutral-900"
           />
         </div>
-        <div className="space-y-1">
-          <label className="block font-bold">カバーイメージ (URL)</label>
+
+        {/* カバー画像URL + プレビュー */}
+        <div className="space-y-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700">
+            カバーイメージ URL
+          </label>
           <input
             type="url"
             value={coverImageURL}
             onChange={(e) => setCoverImageURL(e.target.value)}
             required
-            className="w-full rounded-md border border-gray-400 px-2 py-1"
+            className="w-full border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none transition-colors focus:border-neutral-900"
           />
+          {coverImageURL && (
+            <div className="mt-3 border border-neutral-200 bg-neutral-50 p-2">
+              <p className="mb-1.5 text-[11px] font-medium text-neutral-500">
+                プレビュー
+              </p>
+              <img
+                src={coverImageURL}
+                alt="プレビュー"
+                className="h-48 w-full object-cover"
+              />
+            </div>
+          )}
         </div>
-        <div className="space-y-1">
-          <div className="font-bold">タグ</div>
-          <div className="flex flex-wrap gap-3">
-            {allCategories.map((cat) => (
-              <label key={cat.id} className="flex items-center space-x-1">
-                <input
-                  type="checkbox"
-                  checked={selectedCategoryIds.includes(cat.id)}
-                  onChange={() => toggleCategory(cat.id)}
-                />
-                <span>{cat.name}</span>
-              </label>
-            ))}
+
+        {/* タグ */}
+        <div className="space-y-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+            カテゴリ
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {allCategories.map((cat) => {
+              const checked = selectedCategoryIds.includes(cat.id);
+              return (
+                <label
+                  key={cat.id}
+                  className={`flex cursor-pointer items-center gap-2 border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    checked
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleCategory(cat.id)}
+                    className="sr-only"
+                  />
+                  <span>{cat.name}</span>
+                </label>
+              );
+            })}
           </div>
         </div>
-        <div className="flex justify-end space-x-2">
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-md bg-indigo-500 px-5 py-1.5 font-bold text-white"
-          >
-            更新
-          </button>
+
+        {/* ボタン */}
+        <div className="flex flex-col-reverse justify-between gap-3 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center">
           <button
             type="button"
             disabled={isSubmitting}
             onClick={handleDelete}
-            className="rounded-md bg-red-500 px-5 py-1.5 font-bold text-white"
+            className="border border-neutral-300 bg-white px-6 py-2.5 text-sm font-medium text-red-600 transition-colors hover:border-red-600 hover:bg-red-600 hover:text-white disabled:opacity-50"
           >
-            削除
+            この記事を削除
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="bg-neutral-900 px-8 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-50"
+          >
+            変更を保存する
           </button>
         </div>
       </form>
